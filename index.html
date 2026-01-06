@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Royal Wedding | Rama & Shinta 2027</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sage: { DEFAULT: '#5F6F52', light: '#A9B388', dark: '#2A3C24' },
+                        gold: { DEFAULT: '#C6A969', light: '#E5D2A6', dark: '#8A7138' },
+                        cream: '#F9F7F2',
+                    },
+                    fontFamily: {
+                        arab: ['"Amiri"', 'serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS KHUSUS (YANG TIDAK ADA DI TAILWIND) */
+        
+        /* A. Grain Texture (Efek Kertas) */
+        .grain-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("public/images/2.jpg");
+            background-size: 150px;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: multiply;
+        }
+
+        /* B. Background Mesh Gradient Bergerak */
+        .mesh-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(at 0% 0%, #A9B388 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, #F9F7F2 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, #5F6F52 0px, transparent 50%),
+                        radial-gradient(at 0% 100%, #C6A969 0px, transparent 50%);
+            background-size: 200% 200%;
+            animation: meshMove 20s ease infinite alternate;
+            opacity: 0.4;
+        }
+        @keyframes meshMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* C. Efek Teks Emas Mengkilap (Shimmer) */
+        .text-gold-shimmer {
+            background: linear-gradient(to right, #8A7138 20%, #E5D2A6 40%, #E5D2A6 60%, #8A7138 80%);
+            background-size: 200% auto;
+            color: #C6A969;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        /* D. Masking Foto Bentuk Kubah Masjid */
+        .mask-arch {
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg"><path d="M100 0 C20 0 0 80 0 150 L0 300 L200 300 L200 150 C200 80 180 0 100 0 Z" fill="black"/></svg>');
+            mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg"><path d="M100 0 C20 0 0 80 0 150 L0 300 L200 300 L200 150 C200 80 180 0 100 0 Z" fill="black"/></svg>');
+            -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        /* E. Animasi Partikel Bunga Jatuh */
+        .petal {
+            position: fixed;
+            top: -10%;
+            background: white;
+            border-radius: 100% 0 100% 0;
+            opacity: 0.8;
+            z-index: 50;
+            pointer-events: none;
+            box-shadow: 1px 1px 5px rgba(0,0,0,0.1);
+        }
+
+        /* F. Icon Musik Putar */
+        .spin-slow {
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+    </style>
+</head>
+<body class="bg-cream text-sage-dark antialiased">
+
+    <audio id="bg-music" loop>
+        <source src="public/music/music.mp3" type="audio/mp3">
+    </audio>
+
+    <button onclick="toggleMusic()" id="music-btn" class="fixed top-6 right-6 z-[110] w-12 h-12 rounded-full border border-gold/30 bg-white/80 backdrop-blur-md text-gold shadow-lg flex items-center justify-center opacity-0 scale-0 transition-all duration-500 hover:scale-110">
+        <i class="fas fa-compact-disc fa-lg spin-slow"></i>
+    </button>
+
+    <div class="grain-overlay"></div>
+    <div class="mesh-bg"></div>
+
+    <div id="preloader" class="fixed inset-0 z-[200] bg-sage-dark flex flex-col items-center justify-center text-white">
+        <div class="relative w-20 h-20 mb-4">
+            <div class="absolute inset-0 border-t-2 border-r-2 border-gold rounded-full animate-spin"></div>
+            <div class="absolute inset-2 border-b-2 border-l-2 border-white rounded-full animate-spin direction-reverse"></div>
+        </div>
+        <p class="font-arab text-2xl animate-pulse">بِسْمِ اللَّهِ</p>
+        <p class="text-xs tracking-[0.3em] mt-2 uppercase text-gold">Loading.....</p>
+    </div>
+
+    <section id="cover" class="fixed inset-0 z-[100] h-screen w-full flex flex-col justify-center items-center text-center bg-sage-dark text-white p-6">
+        <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')]"></div>
+        
+        <div class="cover-content space-y-6 relative z-10">
+            <h3 class="font-sans text-xs uppercase tracking-[0.4em] text-gold/80 mb-4">The Wedding Of</h3>
+            
+            <div class="relative py-4">
+                <h1 class="font-serif text-6xl md:text-8xl text-gold-shimmer leading-tight">Rama<br><span class="text-4xl text-white font-arab">&</span><br>Shinta</h1>
+            </div>
+
+            <div class="flex items-center justify-center gap-4 text-sm font-sans tracking-widest my-8 opacity-80 border-t border-b border-white/10 py-4 w-64 mx-auto">
+                <span>28</span>
+                <span class="w-1.5 h-1.5 bg-gold rounded-full"></span>
+                <span>OKT</span>
+                <span class="w-1.5 h-1.5 bg-gold rounded-full"></span>
+                <span>2027</span>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-xs">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+                <div class="bg-white/10 backdrop-blur-md px-6 py-2 rounded-full inline-block border border-white/20">
+                    <span class="text-lg font-serif text-gold">Tamu Spesial</span>
+                </div>
+            </div>
+
+            <button onclick="openInvitation()" class="mt-8 group relative px-8 py-3 bg-gold text-white rounded-full shadow-lg overflow-hidden transition-all hover:scale-105 active:scale-95">
+                <span class="relative flex items-center gap-2 font-medium tracking-wide z-10">
+                    <i class="fas fa-envelope-open-text"></i> Buka Undangan
+                </span>
+                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+            </button>
+        </div>
+    </section>
+
+    <main id="main-content" class="relative z-10 hidden opacity-0">
+        
+        <header class="min-h-screen flex flex-col justify-center items-center text-center px-6 pt-20 pb-10 relative">
+            <div class="gsap-hero opacity-0 translate-y-10">
+                <p class="font-arab text-3xl text-sage-dark mb-4">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                <p class="font-serif text-lg text-sage/80 italic mb-8">Assalamu’alaikum Warahmatullahi Wabarakatuh</p>
+                
+                <div class="relative w-64 h-80 mx-auto mb-10 group">
+                    <div class="absolute inset-0 border border-gold rounded-t-full transform rotate-3 transition-transform duration-700 group-hover:rotate-6"></div>
+                    <div class="absolute inset-0 border border-sage rounded-t-full transform -rotate-3 transition-transform duration-700 group-hover:-rotate-6"></div>
+                    <div class="relative w-full h-full mask-arch overflow-hidden shadow-2xl bg-gray-300">
+                        <img src="public/images/1.jpg" alt="Couple" class="w-full h-full object-cover transform scale-100 transition-transform duration-[3s] hover:scale-110">
+                    </div>
+                </div>
+
+                <h1 class="font-serif text-5xl md:text-7xl text-sage-dark mb-2">Rama & Shinta</h1>
+                <p class="text-gold font-sans text-sm tracking-[0.3em] uppercase">Menuju Halal 2027</p>
+            </div>
+            
+            <div class="absolute bottom-10 animate-bounce text-sage-dark opacity-50">
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </header>
+
+        <section class="py-24 px-6 relative overflow-hidden bg-white/30 backdrop-blur-sm">
+            <div class="max-w-2xl mx-auto text-center relative z-10 gsap-fade-up">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/ab/Bismillah_Calligraphy6.svg" class="h-10 mx-auto mb-8 opacity-60 mix-blend-multiply">
+                <p class="font-serif text-xl md:text-2xl leading-relaxed text-sage-dark mb-6 italic">
+                    "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya."
+                </p>
+                <div class="w-20 h-[1px] bg-gold mx-auto mb-4"></div>
+                <p class="font-arab text-gold font-bold text-lg">QS. Ar-Rum: 21</p>
+            </div>
+        </section>
+
+        <section class="py-20 px-6">
+            <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+                
+                <div class="text-center group gsap-slide-right">
+                    <div class="relative w-56 h-72 mx-auto mb-6">
+                        <div class="absolute inset-0 bg-sage-dark/10 mask-arch transform translate-x-4 translate-y-4 transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2"></div>
+                        <div class="mask-arch w-full h-full relative overflow-hidden bg-gray-300">
+                            <img src="public/images/groom.jpg" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <h2 class="font-serif text-3xl text-sage-dark font-bold">Rama Wijaya</h2>
+                    <p class="font-sans text-xs text-sage uppercase tracking-widest mt-2">Putra Pertama</p>
+                    <p class="font-serif text-lg text-sage-dark mt-1">Bpk. Haris & Ibu Ratna</p>
+                    <a href="#" class="inline-block mt-3 text-gold text-xl"><i class="fab fa-instagram"></i></a>
+                </div>
+
+                <div class="text-center group gsap-slide-left">
+                    <div class="relative w-56 h-72 mx-auto mb-6">
+                        <div class="absolute inset-0 bg-gold/20 mask-arch transform -translate-x-4 translate-y-4 transition-transform duration-500 group-hover:-translate-x-2 group-hover:translate-y-2"></div>
+                        <div class="mask-arch w-full h-full relative overflow-hidden bg-gray-300">
+                            <img src="public/images/cewe.jpg" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <h2 class="font-serif text-3xl text-sage-dark font-bold">Shinta Dewi</h2>
+                    <p class="font-sans text-xs text-sage uppercase tracking-widest mt-2">Putri Kedua</p>
+                    <p class="font-serif text-lg text-sage-dark mt-1">Bpk. Hendra & Ibu Maya</p>
+                    <a href="#" class="inline-block mt-3 text-gold text-xl"><i class="fab fa-instagram"></i></a>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="py-24 relative text-white text-center overflow-hidden">
+            <div class="absolute inset-0 z-0 bg-fixed bg-center bg-cover brightness-[0.3]" style="background-image: url(public/images/2.jpg);"></div>
+
+            <div class="relative z-10 max-w-4xl mx-auto px-6 space-y-12">
+                <h2 class="font-serif text-4xl md:text-5xl text-gold-shimmer mb-12">Save The Date</h2>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white/5 backdrop-blur-md border border-white/10 p-8 rounded-t-full rounded-b-[100px] hover:bg-white/10 transition duration-500 gsap-fade-up">
+                        <i class="fas fa-mosque text-4xl text-gold mb-4"></i>
+                        <h3 class="font-arab text-2xl font-bold mb-2">Akad Nikah</h3>
+                        <p class="font-sans text-sm tracking-widest mb-4">08:00 WIB - SELESAI</p>
+                        <p class="font-serif text-lg leading-relaxed">Masjid Raya Al-A'zhom<br>Tangerang, Banten</p>
+                        <a href="https://goo.gl/maps" target="_blank" class="inline-block mt-4 text-xs border border-white/30 px-4 py-2 rounded-full hover:bg-gold hover:border-gold transition">Google Maps</a>
+                    </div>
+                    
+                    <div class="bg-white/5 backdrop-blur-md border border-white/10 p-8 rounded-t-full rounded-b-[100px] hover:bg-white/10 transition duration-500 gsap-fade-up" style="transition-delay: 0.2s;">
+                        <i class="fas fa-glass-cheers text-4xl text-gold mb-4"></i>
+                        <h3 class="font-arab text-2xl font-bold mb-2">Resepsi</h3>
+                        <p class="font-sans text-sm tracking-widest mb-4">11:00 WIB - SELESAI</p>
+                        <p class="font-serif text-lg leading-relaxed">Grand Ballroom Hotel Novotel<br>Tangerang City</p>
+                        <a href="https://goo.gl/maps" target="_blank" class="inline-block mt-4 text-xs border border-white/30 px-4 py-2 rounded-full hover:bg-gold hover:border-gold transition">Google Maps</a>
+                    </div>
+                </div>
+
+                <div class="mt-16 bg-black/40 inline-block px-8 py-6 rounded-2xl backdrop-blur-sm border border-white/10">
+                    <div id="countdown" class="flex flex-wrap justify-center gap-6 md:gap-10 font-serif text-gold">
+                        </div>
+                    <p class="mt-4 text-sm font-sans tracking-widest text-white/70">28 OKTOBER 2027</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 px-6">
+            <div class="max-w-lg mx-auto text-center space-y-12">
+                
+                <div class="gsap-fade-up">
+                    <h2 class="font-serif text-3xl text-sage-dark mb-6">Wedding Gift</h2>
+                    <p class="text-sm text-sage mb-6">Doa restu Anda merupakan karunia yang sangat berarti bagi kami.</p>
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-xl border border-gold/20 relative overflow-hidden">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/2560px-Bank_Central_Asia.svg.png" class="h-6 mx-auto mb-6">
+                        <p class="font-mono text-xl text-sage-dark mb-2 tracking-widest font-bold" id="rek1">1234 5678 90</p>
+                        <p class="text-sm text-sage mb-6">a.n Rama Wijaya</p>
+                        <button onclick="copyRek()" class="bg-sage-dark text-white px-6 py-2 rounded-full text-xs hover:bg-gold transition shadow-lg flex items-center gap-2 mx-auto">
+                            <i class="far fa-copy"></i> Salin Nomor
+                        </button>
+                    </div>
+                </div>
+
+                <div class="gsap-fade-up">
+                    <h2 class="font-serif text-3xl text-sage-dark mb-6">Konfirmasi Kehadiran</h2>
+                    <div class="bg-white p-8 rounded-2xl shadow-xl border border-gold/20 text-left space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-sage uppercase ml-1">Nama Lengkap</label>
+                            <input type="text" id="guestName" class="w-full bg-cream border-none rounded-lg p-3 mt-1 focus:ring-2 focus:ring-gold outline-none" placeholder="Isi nama Anda">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-sage uppercase ml-1">Jumlah Hadir</label>
+                            <select id="guestCount" class="w-full bg-cream border-none rounded-lg p-3 mt-1 focus:ring-2 focus:ring-gold outline-none">
+                                <option value="1">1 Orang</option>
+                                <option value="2">2 Orang</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="sendWA()" class="w-full bg-gold text-white font-bold py-3 rounded-lg hover:brightness-110 transition shadow-lg flex justify-center items-center gap-2">
+                            <i class="fab fa-whatsapp"></i> Kirim ke WhatsApp
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="bg-sage-dark text-cream py-10 text-center relative overflow-hidden">
+            <div class="relative z-10">
+                <p class="font-arab text-xl mb-4">Wassalamu’alaikum Warahmatullahi Wabarakatuh</p>
+                <h1 class="font-serif text-4xl text-gold mb-2">Rama & Shinta</h1>
+                <p class="text-xs tracking-widest opacity-60">Terima Kasih</p>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] opacity-5"></div>
+        </footer>
+
+    </main>
+
+    <script>
+        // CONFIG TANGGAL
+        const weddingDate = new Date("October 28, 2027 08:00:00").getTime();
+
+        // A. PRELOADER (LOADING AWAL)
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to("#preloader", { duration: 1, opacity: 0, delay: 1.5, ease: "power2.inOut" })
+              .set("#preloader", { display: "none" });
+        });
+
+        // B. SETUP MUSIK & BUKA UNDANGAN
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isPlaying = false;
+
+        function openInvitation() {
+            // Animasi Cover Slide Up
+            gsap.to("#cover", { 
+                y: "-100%", 
+                duration: 1.5, 
+                ease: "power4.inOut",
+                onComplete: () => {
+                    document.getElementById("cover").style.display = "none";
+                    document.getElementById("main-content").classList.remove("hidden");
+                    
+                    // Fade In Main Content
+                    gsap.to("#main-content", { opacity: 1, duration: 1 });
+                    
+                    // Start Scroll Animations
+                    initScrollAnimations();
+                } 
+            });
+
+            // Mulai Musik
+            audio.play().catch(error => console.log("Audio play blocked by browser policy"));
+            isPlaying = true;
+            
+            // Munculkan Tombol Musik
+            gsap.to(musicBtn, { opacity: 1, scale: 1, delay: 1 });
+        }
+
+        function toggleMusic() {
+            const icon = musicBtn.querySelector('i');
+            if(isPlaying) {
+                audio.pause();
+                icon.classList.remove('spin-slow');
+                icon.classList.remove('fa-compact-disc');
+                icon.classList.add('fa-volume-mute');
+            } else {
+                audio.play();
+                icon.classList.add('spin-slow');
+                icon.classList.add('fa-compact-disc');
+                icon.classList.remove('fa-volume-mute');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // C. ANIMASI SCROLL (LENIS & GSAP)
+        function initScrollAnimations() {
+            // 1. Lenis Smooth Scroll
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smooth: true
+            });
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            // 2. GSAP ScrollTrigger
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero Animation
+            gsap.to(".gsap-hero", {
+                opacity: 1, y: 0, duration: 1.5, ease: "power3.out", delay: 0.5
+            });
+
+            // Fade Up Elements
+            gsap.utils.toArray('.gsap-fade-up').forEach(element => {
+                gsap.fromTo(element, 
+                    { opacity: 0, y: 50 },
+                    { 
+                        scrollTrigger: { trigger: element, start: "top 80%" },
+                        opacity: 1, y: 0, duration: 1, ease: "power3.out" 
+                    }
+                );
+            });
+
+            // Slide In (Kiri/Kanan)
+            gsap.fromTo(".gsap-slide-right", 
+                { opacity: 0, x: -50 },
+                { scrollTrigger: { trigger: ".gsap-slide-right", start: "top 75%" }, opacity: 1, x: 0, duration: 1 }
+            );
+            gsap.fromTo(".gsap-slide-left", 
+                { opacity: 0, x: 50 },
+                { scrollTrigger: { trigger: ".gsap-slide-left", start: "top 75%" }, opacity: 1, x: 0, duration: 1 }
+            );
+        }
+
+        // D. COUNTDOWN TIMER
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000); // Added seconds
+
+            const boxStyle = "flex flex-col items-center";
+            const numStyle = "text-3xl md:text-5xl font-bold";
+            const labelStyle = "text-xs font-sans tracking-widest mt-1 opacity-70 uppercase";
+
+            document.getElementById("countdown").innerHTML = `
+                <div class="${boxStyle}"><span class="${numStyle}">${days}</span><span class="${labelStyle}">Hari</span></div>
+                <div class="${boxStyle}"><span class="${numStyle}">${hours}</span><span class="${labelStyle}">Jam</span></div>
+                <div class="${boxStyle}"><span class="${numStyle}">${minutes}</span><span class="${labelStyle}">Menit</span></div>
+                <div class="${boxStyle}"><span class="${numStyle}">${seconds}</span><span class="${labelStyle}">Detik</span></div>
+            `;
+        }, 1000);
+
+        // E. UTILITIES (Copy & WA)
+        function copyRek() {
+            const text = document.getElementById('rek1').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Nomor Rekening Tersalin!");
+            });
+        }
+        function sendWA() {
+            const name = document.getElementById('guestName').value;
+            const count = document.getElementById('guestCount').value;
+            if(!name) { alert("Mohon isi nama Anda"); return; }
+            
+            const msg = `Halo, saya ${name}. Insya Allah hadir (${count} orang) di pernikahan Rama & Shinta.`;
+            window.open(`https://wa.me/6283102113849?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        // F. EFEK BUNGA JATUH (JAVASCRIPT PARTICLE)
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDuration = Math.random() * 3 + 3 + 's';
+            petal.style.width = Math.random() * 10 + 5 + 'px'; // Ukuran random
+            petal.style.height = petal.style.width;
+            
+            document.body.appendChild(petal);
+
+            gsap.to(petal, {
+                y: '100vh',
+                rotation: Math.random() * 360,
+                duration: parseFloat(petal.style.animationDuration),
+                ease: 'none',
+                onComplete: () => petal.remove()
+            });
+        }
+        // Buat bunga setiap 400ms
+        setInterval(createPetal, 400); 
+    </script>
+</body>
+</html>
